@@ -35,6 +35,21 @@
         <main class="container my-5 flex-grow-1">
         {% block content %}{% endblock %}
         </main>
+
+        <!--Toast messages-->
+        {% for cat, msg in get_flashed_messages(True) %}
+        <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header {% if cat == 'success' %}bg-success text-white{% elif cat == 'error' %}bg-danger text-white{% else %}bg-secondary text-black{% endif %}">
+                <strong class="me-auto ">{{msg}}</strong>
+                <small>Только что</small>
+                <button type="button" class="btn-close ms-2 mb-1" data-bs-dismiss="toast" aria-label="Close">
+                <span aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!--Подвал-->
         <footer class="bg-primary py-3">
             <div class="container text-center">
                 <p class="mb-0">© 2026 MIT License.</p>

@@ -1,7 +1,7 @@
 import os
 
 import requests
-from flask import Flask, render_template, redirect, url_for, session
+from flask import Flask, render_template, redirect, url_for, session, flash
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 
@@ -60,14 +60,17 @@ def authorize():
         user_info = resp.json()
         # Сохранение информации о пользователе в сессии для имитации входа
         session['user'] = user_info
-        return redirect('/')
+        flash('Вы успешно авторизованы', category='success')
+        return redirect('/feedback')
     else:
+        flash('Ошибка авторизации', category='error')
         return f"Ошибка получения информации о пользователе: {resp.text}", 400
 
 @app.route('/logout')
 def logout():
     session.pop('user', None)
-    return redirect('/')
+    flash('Вы вышли из аккаунта', category='default')
+    return redirect('/feedback')
 
 @app.errorhandler(404)
 def pageNotFound(error):
