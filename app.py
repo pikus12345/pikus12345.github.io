@@ -3,12 +3,15 @@ import os
 import sqlite3
 import requests
 from flask import Flask, render_template, redirect, url_for, session, flash, request, g
+from werkzeug.middleware.proxy_fix import ProxyFix
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 
 load_dotenv()
 
 app = Flask(__name__)
+# Доверяем X-Forwarded-Proto/Host от reverse proxy, чтобы redirect_uri был https
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.secret_key = os.environ['FLASK_SECRET_KEY']
 app.config.update(dict(DATABASE=os.path.join(app.root_path, 'database.db')))
 oauth = OAuth(app)
@@ -64,8 +67,12 @@ def feedback():
         return render_feedback(current_user)
     elif request.method == 'POST':
         text = request.form.get('feedback', '').strip()
+        user_id = (current_user or {}).get('id')
         if not current_user:
             flash('Войдите, чтобы оставить отзыв', 'error')
+        elif not user_id:
+            session.pop('user', None)
+            flash('Сессия устарела. Войдите заново.', 'error')
         elif not text:
             flash('Отзыв не может быть пустым', 'error')
         else:
@@ -79,7 +86,8 @@ def feedback():
                    text=excluded.text,
                    created_at=excluded.created_at
             ''', 
-            (current_user['id'], current_user.get('display_name') or current_user['login'],
+            (user_id,
+                current_user.get('display_name') or current_user.get('login') or 'Пользователь',
                 current_user.get('default_avatar_id'), text,
                 datetime.now().isoformat(timespec='seconds'))
             )
@@ -100,24 +108,37 @@ def auth_yandex():
 @app.route('/auth/ya_callback')
 def authorize():
     # Обработка callback: обмен code на token
-    token = yandex.authorize_access_token()
-    
-    # Использование access_token для запроса информации о пользователе
-    resp = requests.get(
-        'https://login.yandex.ru/info',
-        params={'format': 'json'},
-        headers={'Authorization': f'OAuth {token["access_token"]}'}
-    )
-    
-    if resp.status_code == 200:
-        user_info = resp.json()
-        # Сохранение информации о пользователе в сессии для имитации входа
-        session['user'] = user_info
-        flash('Вы успешно авторизованы', category='success')
+    try:
+        token = yandex.authorize_access_token()
+    except Exception:
+        app.logger.exception('Yandex token exchange failed')
+        flash('Не удалось войти через Яндекс ID. Попробуйте ещё раз.', 'error')
         return redirect('/feedback')
-    else:
-        flash('Ошибка авторизации', category='error')
-        return f"Ошибка получения информации о пользователе: {resp.text}", 400
+
+    # Использование access_token для запроса информации о пользователе
+    try:
+        resp = requests.get(
+            'https://login.yandex.ru/info',
+            params={'format': 'json'},
+            headers={'Authorization': f'OAuth {token["access_token"]}'},
+            timeout=10
+        )
+        resp.raise_for_status()
+        user_info = resp.json()
+    except (requests.RequestException, ValueError):
+        app.logger.exception('Yandex profile request failed')
+        flash('Не удалось получить профиль Яндекса. Попробуйте ещё раз.', 'error')
+        return redirect('/feedback')
+
+    if not user_info.get('id'):
+        app.logger.warning('Yandex profile without id, keys: %s', list(user_info.keys()))
+        flash('Не удалось получить данные профиля Яндекса.', 'error')
+        return redirect('/feedback')
+
+    # Сохранение информации о пользователе в сессии для имитации входа
+    session['user'] = user_info
+    flash('Вы успешно авторизованы', category='success')
+    return redirect('/feedback')
 
 @app.route('/logout')
 def logout():
