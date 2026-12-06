@@ -48,50 +48,62 @@
 </div>
 <hr>
 <!--Оставить отзыв-->
-<div class="container col-12 col-md-8 col-lg-6 border rounded p-4 mt-2 mx-auto">
-    <h3>Оставить отзыв</h3>
+<div class="container col-12 col-md-10 col-lg-8 p-4 mt-1 mx-auto">
+    <h2 class="h3 mb-3">Оставить отзыв</h2>
     {% if current_user %}
-    <!--Плашка пользователя-->
-    <div class="card shadow-sm border-0 mx-auto">
-        <div class="card-body d-flex align-items-center gap-3">
-            {% if current_user.is_avatar_empty or not current_user.default_avatar_id %}
-            <img src="{{ url_for('static', filename='images/cat_avatar.jpeg') }}"
-                alt="Аватар пользователя"
-                class="user-avatar-s rounded-circle border" width="56" height="56">
-            {% else %}
-            <img src="https://avatars.yandex.net/get-yapic/{{ current_user.default_avatar_id }}/islands-50"
-                alt="Аватар пользователя"
-                class="user-avatar-s rounded-circle border" width="56" height="56">
-            {% endif %}
-            <div class="flex-grow-1 min-w-0">
-                <h6 class="mb-0 text-truncate">{{current_user.display_name}}</h6>
-                <small class="text-muted d-block text-truncate">{{current_user.login}}</small>
+    <div class="reviews-list">
+        <!--Карточка пользователя-->
+        <div class="review-card card shadow-sm">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex align-items-center gap-3">
+                    {% if current_user.is_avatar_empty or not current_user.default_avatar_id %}
+                    <img src="{{ url_for('static', filename='images/cat_avatar.jpeg') }}"
+                        alt="Аватар пользователя"
+                        class="review-card__avatar rounded-circle border" width="56" height="56">
+                    {% else %}
+                    <img src="https://avatars.yandex.net/get-yapic/{{ current_user.default_avatar_id }}/islands-200"
+                        alt="Аватар пользователя"
+                        class="review-card__avatar rounded-circle border" width="56" height="56">
+                    {% endif %}
+                    <div class="review-card__meta flex-grow-1">
+                        <h2 class="review-card__author h6 mb-0 text-truncate">{{ current_user.display_name }}</h2>
+                        <small class="review-card__date text-body-secondary d-block text-truncate">{{ current_user.login }}</small>
+                    </div>
+                    <a href="/logout" class="btn btn-outline-secondary btn-sm flex-shrink-0">
+                        Выйти
+                    </a>
+                </div>
             </div>
-            <a href="/logout" class="btn bg-danger btn-sm flex-shrink-0">
-                Выйти
-            </a>
         </div>
-    </div>
-    <form class="text-center" action="/feedback" method="post">
-        <fieldset>
-            <div>
-                <label class="form-label mt-4">Отзыв</label>
-                <textarea class="form-control" name="feedback" rows="3"></textarea>
-                <small>Ваш отзыв будет виден всем</small>
+
+        <!--Форма отзыва-->
+        <form class="review-card card shadow-sm" action="/feedback" method="post">
+            <div class="card-body p-3 p-md-4">
+                <label for="feedback-text" class="form-label">Отзыв</label>
+                <textarea id="feedback-text" class="form-control rounded-4" name="feedback" rows="4"
+                    required></textarea>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                    <small class="text-body-secondary">Ваш отзыв будет виден всем</small>
+                    <button type="submit" class="btn btn-primary px-4">Отправить</button>
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary mt-3">Отправить</button>
-        </fieldset>
-    </form>
+        </form>
+    </div>
 
     <!--Пользователь не авторизован-->
     {% else %}
-    <div class="d-flex align-items-center gap-3">
-        <p class="mb-0 flex-grow-1">
-            Авторизация через Яндекс ID необходима для отправки отзыва. Пожалуйста, войдите в систему.
-        </p>
-        <a class="btn bg-secondary" href="{{ url_for('auth_yandex') }}">
-            <img class="rounded-circle auth-logo" src="{{url_for('static', filename='images/yandex_logo.png')}}">
-        </a>
+    <div class="review-card card shadow-sm">
+        <div class="card-body p-3 p-md-4 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+            <p class="mb-0 flex-grow-1">
+                Авторизация через Яндекс ID необходима для отправки отзыва. Пожалуйста, войдите в систему.
+            </p>
+            <a class="btn btn-primary d-inline-flex align-items-center gap-2 flex-shrink-0"
+                href="{{ url_for('auth_yandex') }}">
+                <img class="rounded-circle auth-logo" src="{{ url_for('static', filename='images/yandex_logo.png') }}"
+                    alt="">
+                <span>Войти через Яндекс ID</span>
+            </a>
+        </div>
     </div>
     {% endif %}
 </div>
