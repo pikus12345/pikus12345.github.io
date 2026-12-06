@@ -128,11 +128,13 @@
     <h2 class="display-6 fw-bold mb-4 text-center">Контакты</h2>
     <div>Остались вопросы или пожелания? Или просто хочешь передать привет?</div>
     <div class="btn-group m-3">
-        <a href="https://t.me/pikus12345" class="btn btn-info" target="_blank"><img
+        <a href="https://t.me/pikus12345" class="btn btn-info" target="_blank"><img class="mx-2"
                 src="{{ url_for('static', filename='images/telegram-logo.png') }}" width="16px">Телеграм</a>
-        <a href="mailto:vadim15122006@gmail.com" class="btn btn-secondary" target="_blank"><img
+        <a href="{{ url_for('feedback') }}" class="btn btn-warning" target="_blank"><img class="mx-2"
+                src="{{ url_for('static', filename='images/like.png') }}" width="16px">Отзывы</a>
+        <a href="mailto:vadim15122006@gmail.com" class="btn btn-secondary" target="_blank"><img class="mx-2"
                 src="{{ url_for('static', filename='images/email-logo.webp') }}" width="16px">Почта</a>
-        <a href="https://github.com/pikus12345" class="btn btn-dark" target="_blank"><img
+        <a href="https://github.com/pikus12345" class="btn btn-dark" target="_blank"><img class="mx-2"
                 src="{{ url_for('static', filename='images/github-logo.png') }}" width="16px">GitHub</a>
     </div>
 </section>

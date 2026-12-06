@@ -17,3 +17,8 @@ body {
   height: 128px;
   object-fit: cover;
 }
+.auth-logo{
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+}

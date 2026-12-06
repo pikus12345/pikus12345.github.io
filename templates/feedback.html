@@ -3,7 +3,33 @@
 {% block title %}Обратная связь{% endblock %}
 
 {% block content %}
-<h1 class="text-center">Обратная связь</h1>
+<h1 class="text-center">Отзывы</h1>
+<hr>
+<!--Отзывы пользователей-->
+<div class="container col-12 col-md-10 col-lg-8 p-4 mt-1 mx-auto text-center">
+    {% for feedback in feedbacks %}
+    <figure class="text-center my-3">
+        {% if feedback.author_avatar %}
+        <img class="user-avatar-l rounded-circle border"
+            src="https://avatars.yandex.net/get-yapic/{{ feedback.author_avatar }}/islands-200"
+            alt="Аватар {{ feedback.display_name }}" width="128" height="128">
+        {% else %}
+        <img class="user-avatar-l rounded-circle border"
+            src="{{ url_for('static', filename='images/cat_avatar.jpeg') }}"
+            alt="Аватар по умолчанию" width="128" height="128">
+        {% endif %}
+        <blockquote class="blockquote">
+            <h3 class="mb-1 mt-3">{{ feedback.text }}</h3>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            {{ feedback.display_name }}
+        </figcaption>
+    </figure>
+    {% else %}
+    <p class="text-muted">Пока нет отзывов.</p>
+    {% endfor %}
+</div>
+<hr>
 <!--Оставить отзыв-->
 <div class="container col-12 col-md-8 col-lg-6 border rounded p-4 mt-2 mx-auto">
     <h3>Оставить отзыв</h3>
@@ -34,6 +60,7 @@
             <div>
                 <label class="form-label mt-4">Отзыв</label>
                 <textarea class="form-control" name="feedback" rows="3"></textarea>
+                <small>Ваш отзыв будет виден всем</small>
             </div>
             <button type="submit" class="btn btn-primary mt-3">Отправить</button>
         </fieldset>
@@ -45,37 +72,10 @@
         <p class="mb-0 flex-grow-1">
             Авторизация через Яндекс ID необходима для отправки отзыва. Пожалуйста, войдите в систему.
         </p>
-        <a class="btn bg-primary flex-shrink-0" href="{{ url_for('auth_yandex') }}">
-            Войти через Яндекс ID
+        <a class="btn bg-secondary" href="{{ url_for('auth_yandex') }}">
+            <img class="rounded-circle auth-logo" src="{{url_for('static', filename='images/yandex_logo.png')}}">
         </a>
     </div>
     {% endif %}
 </div>
-
-<!--Отзывы пользователей-->
-<div class="container col-12 col-md-10 col-lg-8 p-4 mt-4 mx-auto text-center">
-    <h3>Отзывы пользователей</h3>
-    {% for feedback in feedbacks %}
-    <figure class="text-center my-3">
-        {% if feedback.author_avatar %}
-        <img class="user-avatar-l rounded-circle border"
-            src="https://avatars.yandex.net/get-yapic/{{ feedback.author_avatar }}/islands-200"
-            alt="Аватар {{ feedback.display_name }}" width="128" height="128">
-        {% else %}
-        <img class="user-avatar-l rounded-circle border"
-            src="{{ url_for('static', filename='images/cat_avatar.jpeg') }}"
-            alt="Аватар по умолчанию" width="128" height="128">
-        {% endif %}
-        <blockquote class="blockquote">
-            <h3 class="mb-1 mt-3">{{ feedback.text }}</h3>
-        </blockquote>
-        <figcaption class="blockquote-footer">
-            {{ feedback.display_name }}
-        </figcaption>
-    </figure>
-    {% else %}
-    <p class="text-muted">Пока нет отзывов.</p>
-    {% endfor %}
-</div>
-
 {% endblock %}
