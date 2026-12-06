@@ -29,10 +29,8 @@ def home():
 
 @app.route('/feedback')
 def feedback():
-    if 'user' in session: # is user logged in
-        return render_template('feedback.html')
-    else:
-        return redirect(url_for('auth'))
+    current_user = 'user' in session
+    return render_template('feedback.html', current_user=current_user)
 
 @app.route('/auth')
 def auth():

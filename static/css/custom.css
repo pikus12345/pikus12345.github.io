@@ -7,3 +7,8 @@ body {
   right: 20px;
   z-index: 1000;
 }
+.user-avatar{
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}

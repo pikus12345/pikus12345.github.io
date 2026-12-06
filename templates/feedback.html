@@ -1,11 +1,41 @@
 {% extends 'base.html' %}
 
-{% block title %}Страница не найдена{% endblock %}
+{% block title %}Обратная связь{% endblock %}
 
 {% block content %}
+<h1 class="text-center">Обратная связь</h1>
+<!--Оставить отзыв-->
+<div class="container col-12 col-md-8 col-lg-6 border rounded p-4 mt-2 mx-auto">
+    <h3>Оставить отзыв</h3>
+    {% if current_user %}
+    <!--Плашка пользователя-->
+    <div class="card shadow-sm border-0 mx-auto">
+        <div class="card-body d-flex align-items-center gap-3">
+        <img src="{{url_for('static', filename='images/me.jpg')}}"
+            alt="Аватар пользователя"
+            class="user-avatar rounded-circle border">
+        <div class="flex-grow-1 min-w-0">
+            <h6 class="mb-0 text-truncate">Иван Иванов</h6>
+            <small class="text-muted d-block text-truncate">ivan@example.com</small>
+        </div>
+        <a href="/logout" class="btn bg-danger btn-sm flex-shrink-0">
+            Выйти
+        </a>
+    </div>
 
-Feedback
+    <!--Пользователь не авторизован-->
+    {% else %}
+    <div class="d-flex align-items-center gap-3">
+        <p class="mb-0 flex-grow-1">
+            Авторизация через Яндекс ID необходима для отправки отзыва. Пожалуйста, войдите в систему.
+        </p>
+        <a class="btn bg-primary flex-shrink-0" href="{{ url_for('auth_yandex') }}">
+            Войти через Яндекс ID
+        </a>
+    </div>
+    {% endif %}
+</div>
 
-<a class="btn bg-danger" href="{{url_for('logout')}}">Выйти</a>
+
 
 {% endblock %}
