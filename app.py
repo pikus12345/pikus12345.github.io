@@ -1,7 +1,7 @@
 import os
 
 import requests
-from flask import Flask, render_template, redirect, url_for, session, flash
+from flask import Flask, render_template, redirect, url_for, session, flash, request
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 
@@ -29,8 +29,13 @@ def home():
 
 @app.route('/feedback')
 def feedback():
-    current_user = 'user' in session
-    return render_template('feedback.html', current_user=current_user)
+    if request.method == 'GET':
+        current_user = None
+        if 'user' in session:
+            current_user = session['user']
+        return render_template('feedback.html', current_user=current_user)
+    elif request.method == 'POST':
+        return redirect('feedback')
 
 @app.route('/auth')
 def auth():
