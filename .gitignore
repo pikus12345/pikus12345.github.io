@@ -7,3 +7,4 @@ start.sh
 .env
 .env.*
 !.env.example
+database.db

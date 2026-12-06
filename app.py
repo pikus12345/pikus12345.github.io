@@ -1,7 +1,8 @@
+from datetime import datetime
 import os
-
+import sqlite3
 import requests
-from flask import Flask, render_template, redirect, url_for, session, flash, request
+from flask import Flask, render_template, redirect, url_for, session, flash, request, g
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 
@@ -9,6 +10,7 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.environ['FLASK_SECRET_KEY']
+app.config.update(dict(DATABASE=os.path.join(app.root_path, 'database.db')))
 oauth = OAuth(app)
 
 yandex = oauth.register(
@@ -21,21 +23,69 @@ yandex = oauth.register(
     client_kwargs={'scope': 'login:email login:info login:avatar'}, # Запрос email и базовой информации
 )
 
+def connect_db():
+    conn = sqlite3.connect(app.config['DATABASE'])
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def create_db():
+    db = connect_db()
+    with app.open_resource('sq_db.sql', mode='r') as f:
+        db.cursor().executescript(f.read())
+    db.commit()
+    db.close()
+
+def get_db():
+    if not hasattr(g, 'link_db'):
+        g.link_db = connect_db()
+    return g.link_db
+
+def render_feedback(current_user):
+    db = get_db()
+    feedbacks = db.execute(
+        'SELECT display_name, text, author_avatar, created_at FROM feedback ORDER BY created_at DESC' 
+    ).fetchall()
+    return render_template('feedback.html', current_user=current_user, feedbacks=feedbacks)
+
+create_db()
+
 @app.route('/index')
 @app.route('/home')
 @app.route('/')
 def home():
     return render_template('index.html')
 
-@app.route('/feedback')
+@app.route('/feedback', methods=["POST", "GET"])
 def feedback():
+    current_user = None
+    if 'user' in session:
+        current_user = session['user']
     if request.method == 'GET':
-        current_user = None
-        if 'user' in session:
-            current_user = session['user']
-        return render_template('feedback.html', current_user=current_user)
+        return render_feedback(current_user)
     elif request.method == 'POST':
-        return redirect('feedback')
+        text = request.form.get('feedback', '').strip()
+        if not current_user:
+            flash('Войдите, чтобы оставить отзыв', 'error')
+        elif not text:
+            flash('Отзыв не может быть пустым', 'error')
+        else:
+            db = get_db()
+            db.execute('''
+            INSERT INTO feedback (yandex_id, display_name, author_avatar, text, created_at)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(yandex_id) DO UPDATE SET
+                   display_name=excluded.display_name,
+                   author_avatar=excluded.author_avatar,
+                   text=excluded.text,
+                   created_at=excluded.created_at
+            ''', 
+            (current_user['id'], current_user.get('display_name') or current_user['login'],
+                current_user.get('default_avatar_id'), text,
+                datetime.now().isoformat(timespec='seconds'))
+            )
+            db.commit()
+            flash('Отзыв отправлен. Спасибо!', 'success')
+        return redirect(url_for('feedback'))
 
 @app.route('/auth')
 def auth():
@@ -79,5 +129,11 @@ def logout():
 def pageNotFound(error):
     return render_template('page404.html'), 404
 
+@app.teardown_appcontext
+def close_db(error):
+    db = g.pop('link_db', None)
+    if db is not None:
+        db.close()
+
 if __name__ == '__main__':
-    app.run(debug=False)
+    app.run(debug=os.getenv('FLASK_DEBUG') == '1')

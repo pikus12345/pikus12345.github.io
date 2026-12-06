@@ -18,7 +18,7 @@
             {% endif %}
             "
                 alt="Аватар пользователя"
-                class="user-avatar rounded-circle border">
+                class="user-avatar-s rounded-circle border">
             <div class="flex-grow-1 min-w-0">
                 <h6 class="mb-0 text-truncate">{{current_user.display_name}}</h6>
                 <small class="text-muted d-block text-truncate">{{current_user.login}}</small>
@@ -28,13 +28,13 @@
             </a>
         </div>
     </div>
-    <form class="text-center">
+    <form class="text-center" action="/feedback" method="post">
         <fieldset>
             <div>
-                <label for="feedback" class="form-label mt-4">Отзыв</label>
-                <textarea class="form-control" id="exampleTextarea" rows="3"></textarea>
+                <label class="form-label mt-4">Отзыв</label>
+                <textarea class="form-control" name="feedback" rows="3"></textarea>
             </div>
-            <button type="submit" class="btn btn-primary mt-2">Отправить</button>
+            <button type="submit" class="btn btn-primary mt-3">Отправить</button>
         </fieldset>
     </form>
 
@@ -55,12 +55,16 @@
 <div class="container col-12 col-md-10 col-lg-8 p-4 mt-4 mx-auto text-center">
     <h3>Отзывы пользователей</h3>
     {% for feedback in feedbacks %}
-    <figure class="text-center">
+    <figure class="text-center my-3">
+        <img
+            class="user-avatar-l rounded-circle border"
+            src="https://avatars.yandex.net/get-yapic/{{ feedback.author_avatar }}/islands-retina-50"
+        >
         <blockquote class="blockquote">
-            <p class="mb-0">{{ feedback.message }}</p>
+            <h3 class="mb-1 mt-3">{{ feedback.text }}</h3>
         </blockquote>
         <figcaption class="blockquote-footer">
-            {{ feedback.name }}
+            {{ feedback.display_name }}
         </figcaption>
     </figure>
     {% else %}
