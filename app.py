@@ -1,6 +1,25 @@
-from flask import Flask, render_template
+import os
+
+import requests
+from flask import Flask, render_template, redirect, url_for, session
+from authlib.integrations.flask_client import OAuth
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
+app.secret_key = os.environ['FLASK_SECRET_KEY']
+oauth = OAuth(app)
+
+yandex = oauth.register(
+    name='yandex',
+    client_id=os.environ['YANDEX_CLIENT_ID'],
+    client_secret=os.environ['YANDEX_CLIENT_SECRET'],
+    access_token_url='https://oauth.yandex.ru/token',
+    authorize_url='https://oauth.yandex.ru/authorize',
+    api_base_url='https://login.yandex.ru/',
+    client_kwargs={'scope': 'login:email login:info login:avatar'}, # Запрос email и базовой информации
+)
 
 @app.route('/index')
 @app.route('/home')
@@ -10,11 +29,45 @@ def home():
 
 @app.route('/feedback')
 def feedback():
-    return render_template('feedback.html')
+    if 'user' in session: # is user logged in
+        return render_template('feedback.html')
+    else:
+        return redirect(url_for('auth'))
 
 @app.route('/auth')
 def auth():
     return render_template('auth.html')
+
+@app.route('/auth/yandex/')
+def auth_yandex():
+    # Перенаправление пользователя на страницу авторизации Yandex
+    redirect_uri = url_for('authorize', _external=True)
+    return yandex.authorize_redirect(redirect_uri)
+
+@app.route('/auth/ya_callback')
+def authorize():
+    # Обработка callback: обмен code на token
+    token = yandex.authorize_access_token()
+    
+    # Использование access_token для запроса информации о пользователе
+    resp = requests.get(
+        'https://login.yandex.ru/info',
+        params={'format': 'json'},
+        headers={'Authorization': f'OAuth {token["access_token"]}'}
+    )
+    
+    if resp.status_code == 200:
+        user_info = resp.json()
+        # Сохранение информации о пользователе в сессии для имитации входа
+        session['user'] = user_info
+        return redirect('/')
+    else:
+        return f"Ошибка получения информации о пользователе: {resp.text}", 400
+
+@app.route('/logout')
+def logout():
+    session.pop('user', None)
+    return redirect('/')
 
 @app.errorhandler(404)
 def pageNotFound(error):

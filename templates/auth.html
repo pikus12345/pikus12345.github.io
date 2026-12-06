@@ -1,9 +1,14 @@
 {% extends 'base.html' %}
 
-{% block title %}Страница не найдена{% endblock %}
+{% block title %}Авторизация{% endblock %}
 
 {% block content %}
 
-Auth
+<div class="text-center">
+    <h1>Авторизация</h1>
+    <p>Пожалуйста, войдите в систему.</p>
+    <a class="btn bg-danger" href="/auth/yandex/">Войти через Яндекс ID</a>
+</div>
+
 
 {% endblock %}

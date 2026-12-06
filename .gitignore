@@ -2,3 +2,8 @@ server.py
 start.bat
 __pycache__
 start.sh
+
+# Environment variables with secrets
+.env
+.env.*
+!.env.example
