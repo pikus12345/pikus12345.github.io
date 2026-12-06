@@ -11,16 +11,17 @@
     <!--Плашка пользователя-->
     <div class="card shadow-sm border-0 mx-auto">
         <div class="card-body d-flex align-items-center gap-3">
-        <img src="{{url_for('static', filename='images/me.jpg')}}"
-            alt="Аватар пользователя"
-            class="user-avatar rounded-circle border">
-        <div class="flex-grow-1 min-w-0">
-            <h6 class="mb-0 text-truncate">Иван Иванов</h6>
-            <small class="text-muted d-block text-truncate">ivan@example.com</small>
+            <img src="{{url_for('static', filename='images/me.jpg')}}"
+                alt="Аватар пользователя"
+                class="user-avatar rounded-circle border">
+            <div class="flex-grow-1 min-w-0">
+                <h6 class="mb-0 text-truncate">Иван Иванов</h6>
+                <small class="text-muted d-block text-truncate">ivan@example.com</small>
+            </div>
+            <a href="/logout" class="btn bg-danger btn-sm flex-shrink-0">
+                Выйти
+            </a>
         </div>
-        <a href="/logout" class="btn bg-danger btn-sm flex-shrink-0">
-            Выйти
-        </a>
     </div>
 
     <!--Пользователь не авторизован-->
@@ -36,6 +37,21 @@
     {% endif %}
 </div>
 
-
+<!--Отзывы пользователей-->
+<div class="container col-12 col-md-10 col-lg-8 p-4 mt-4 mx-auto text-center">
+    <h3>Отзывы пользователей</h3>
+    {% for feedback in feedbacks %}
+    <figure class="text-center">
+        <blockquote class="blockquote">
+            <p class="mb-0">{{ feedback.message }}</p>
+        </blockquote>
+        <figcaption class="blockquote-footer">
+            {{ feedback.name }}
+        </figcaption>
+    </figure>
+    {% else %}
+    <p class="text-muted">Пока нет отзывов.</p>
+    {% endfor %}
+</div>
 
 {% endblock %}
